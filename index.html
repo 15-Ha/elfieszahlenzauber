@@ -339,6 +339,8 @@
   // (direkt verdoppeln/halbieren, rückwärts gedacht, oder zweimal hintereinander).
   // Jede Station hat "tasks": eine oder mehrere Rechenaufgaben, die nacheinander
   // gelöst werden (Teil 1 von 2 usw.), bevor man zur nächsten Station weiterzieht.
+  // Die Reihenfolge der Stationen springt bewusst über das ganze Bild verteilt hin und her
+  // (nicht einfach von links nach rechts), damit die Lernenden jedes Mal neu suchen müssen.
   const stations = [
     { icon:"🔔", x:11.2, y:51.9,
       clue:"Vor einem Haus mit rotem, weiss getupftem Zuckerguss-Dach, einer herzförmig verzierten Tür und einem rauchenden Kamin türmt sich ein ganzer Berg bunter Geschenke im Schnee.",
@@ -347,6 +349,14 @@
         { question:"Wie viele Glöckchen sind es verdoppelt?",
           hint:"8 + 8 = ?",
           answer:16 }
+      ] },
+    { icon:"🕯️", x:39.6, y:57.1,
+      clue:"An der Laterne direkt neben dem grossen Tannenbaum hängt eine leuchtend rote Schleife.",
+      story:"Am Fuss der Laterne brennen noch 60 kleine Kerzen. Ein Windstoss bläst die Hälfte davon aus.",
+      tasks:[
+        { question:"Wie viele Kerzen brennen jetzt noch?",
+          hint:"60 : 2 – denk an 6 : 2 = 3.",
+          answer:30 }
       ] },
     { icon:"🍪", x:22.5, y:51.9,
       clue:"Direkt neben dem grossen, reich geschmückten Tannenbaum mit dem goldenen Stern steht ein braunes Holzhaus mit einer spitzbogigen, dunkelgrünen Tür mit goldener Raute und einem ovalen Fenster mit goldenem Sprossenkreuz darüber.",
@@ -367,13 +377,13 @@
           hint:"30 + 5 verdoppeln: 60 + 10 = ?",
           answer:70 }
       ] },
-    { icon:"🕯️", x:39.6, y:57.1,
-      clue:"An der Laterne direkt neben dem grossen Tannenbaum hängt eine leuchtend rote Schleife.",
-      story:"Am Fuss der Laterne brennen noch 60 kleine Kerzen. Ein Windstoss bläst die Hälfte davon aus.",
+    { icon:"💡", x:71.3, y:48.4,
+      clue:"Zwischen zwei grünen Laternen mit goldenem Licht spannt sich eine bunte Kette aus kleinen Lämpchen.",
+      story:"Nach einer Panne leuchten nur noch 165 Lichter – halb so viele wie vorher.",
       tasks:[
-        { question:"Wie viele Kerzen brennen jetzt noch?",
-          hint:"60 : 2 – denk an 6 : 2 = 3.",
-          answer:30 }
+        { question:"Wie viele Lichter waren es vor der Panne?",
+          hint:"165 = 160 + 5. Verdoppeln: 320 + 10 = ?",
+          answer:330 }
       ] },
     { icon:"✉️", x:43.5, y:66.6,
       clue:"Direkt am Fuss dieser geschmückten Laterne steht ein kleiner roter Briefkasten mit einer Schneehaube.",
@@ -382,14 +392,6 @@
         { question:"Wie viele Wunschzettel sind es nun?",
           hint:"85 = 80 + 5. Verdoppeln: 160 + 10 = ?",
           answer:170 }
-      ] },
-    { icon:"❄️", x:55.2, y:55.4,
-      clue:"Das einzige Haus mit ringsum türkisgrünen Wänden trägt einen roten Kranz an der Tür und lehnt sich direkt an einen kleinen, offenen Holzschuppen.",
-      story:"Heute zählt Elfie 150 Schneekristalle am Glas – doppelt so viele wie gestern Abend.",
-      tasks:[
-        { question:"Wie viele Schneekristalle waren es gestern?",
-          hint:"Gesucht ist die Hälfte von 150: 100:2=50, 50:2=25. Zusammen?",
-          answer:75 }
       ] },
     { icon:"🥜", x:61.0, y:60.6,
       clue:"In der offenen Holzhütte mit dem dunklen, runden Fenster über der Tür lehnen ein Fass und zwei pralle Säcke.",
@@ -402,13 +404,21 @@
           hint:"48 = 40 + 8. Halbiere: 20 + 4 = ?",
           answer:24 }
       ] },
-    { icon:"💡", x:71.3, y:48.4,
-      clue:"Zwischen zwei grünen Laternen mit goldenem Licht spannt sich eine bunte Kette aus kleinen Lämpchen.",
-      story:"Nach einer Panne leuchten nur noch 165 Lichter – halb so viele wie vorher.",
+    { icon:"❄️", x:55.2, y:55.4,
+      clue:"Das einzige Haus mit ringsum türkisgrünen Wänden trägt einen roten Kranz an der Tür und lehnt sich direkt an einen kleinen, offenen Holzschuppen.",
+      story:"Heute zählt Elfie 150 Schneekristalle am Glas – doppelt so viele wie gestern Abend.",
       tasks:[
-        { question:"Wie viele Lichter waren es vor der Panne?",
-          hint:"165 = 160 + 5. Verdoppeln: 320 + 10 = ?",
-          answer:330 }
+        { question:"Wie viele Schneekristalle waren es gestern?",
+          hint:"Gesucht ist die Hälfte von 150: 100:2=50, 50:2=25. Zusammen?",
+          answer:75 }
+      ] },
+    { icon:"🌾", x:82.5, y:57.1,
+      clue:"Aus einer Stalltür mit knarrendem Scharnier schaut ein Rentier mit stattlichem Geweih neugierig heraus.",
+      story:"Im Stall warten 348 Säckchen Hafer auf die Rentiere. Weil der Weg kürzer ist als gedacht, braucht es nur die Hälfte davon.",
+      tasks:[
+        { question:"Wie viele Säckchen Hafer werden wirklich gebraucht?",
+          hint:"348 = 340 + 8. Halbiere: 170 + 4 = ?",
+          answer:174 }
       ] },
     { icon:"🍬", x:71.8, y:59.7,
       clue:"Ein rot-weiss gestreifter Verkaufsstand ist bis obenhin mit Zuckerstangen und Bonbons gefüllt.",
@@ -420,14 +430,6 @@
         { question:"Weil gleich noch mehr Kinder kommen, verdoppelt Elfie gleich noch einmal! Wie viele Zuckerstangen sind es jetzt?",
           hint:"320 + 320 = ?",
           answer:640 }
-      ] },
-    { icon:"🌾", x:82.5, y:57.1,
-      clue:"Aus einer Stalltür mit knarrendem Scharnier schaut ein Rentier mit stattlichem Geweih neugierig heraus.",
-      story:"Im Stall warten 348 Säckchen Hafer auf die Rentiere. Weil der Weg kürzer ist als gedacht, braucht es nur die Hälfte davon.",
-      tasks:[
-        { question:"Wie viele Säckchen Hafer werden wirklich gebraucht?",
-          hint:"348 = 340 + 8. Halbiere: 170 + 4 = ?",
-          answer:174 }
       ] },
     { icon:"🎁", x:89.8, y:74.4,
       clue:"Ein knallroter Holzschlitten wartet beladen mit drei bunt verschnürten Geschenkpaketen.",
