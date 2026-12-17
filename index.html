@@ -86,6 +86,7 @@
   }
   input[type=text]:focus, input[type=number]:focus{border-color:var(--candy);}
 
+  .task-progress{display:none;font-size:.85rem;font-weight:800;color:#8a6d1f;text-align:center;letter-spacing:.02em;margin:2px 0 6px;}
   .task-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 10px;}
   .task-row .task-label{font-weight:800;font-size:1.15rem;color:var(--fir-dark);flex:1 1 220px;}
   .task-row input[type=number]{flex:0 1 160px;}
@@ -291,6 +292,7 @@
   <div class="card" id="station-card">
     <span class="icon-huge" id="station-icon">🔔</span>
     <p class="story" id="station-story"></p>
+    <div class="task-progress" id="task-progress"></div>
     <div class="task-row">
       <span class="task-label" id="task-label"></span>
       <input type="number" inputmode="numeric" id="answer-input" placeholder="Zahl eingeben">
@@ -335,79 +337,123 @@
   // (nie "links/rechts/erstes Haus"), damit genau eine Stelle im Bild dazu passt.
   // "answer" ist die fertige Lösungszahl – so kann jede Aufgabe anders aufgebaut sein
   // (direkt verdoppeln/halbieren, rückwärts gedacht, oder zweimal hintereinander).
+  // Jede Station hat "tasks": eine oder mehrere Rechenaufgaben, die nacheinander
+  // gelöst werden (Teil 1 von 2 usw.), bevor man zur nächsten Station weiterzieht.
   const stations = [
     { icon:"🔔", x:11.2, y:51.9,
-      clue:"Vor einem Haus mit rot-weiss gestreiftem Dach, einer herzförmig verzierten Tür und einem rauchenden Kamin türmt sich ein ganzer Berg bunter Geschenke im Schnee.",
+      clue:"Vor einem Haus mit rotem, weiss getupftem Zuckerguss-Dach, einer herzförmig verzierten Tür und einem rauchenden Kamin türmt sich ein ganzer Berg bunter Geschenke im Schnee.",
       story:"In der Werkstatt findet Elfie das erste Fragment: 8 goldene Glöckchen hängen am Rentiergeschirr. Damit jedes Rentier gleich fröhlich klingt, sollen es doppelt so viele werden.",
-      question:"Wie viele Glöckchen sind es verdoppelt?",
-      hint:"8 + 8 = ?",
-      answer:16 },
+      tasks:[
+        { question:"Wie viele Glöckchen sind es verdoppelt?",
+          hint:"8 + 8 = ?",
+          answer:16 }
+      ] },
     { icon:"🍪", x:22.5, y:51.9,
-      clue:"Direkt neben dem grossen, reich geschmückten Tannenbaum mit dem goldenen Stern steht ein braunes Holzhaus mit türkisfarbener Tür und einem blütenförmigen Fenster.",
+      clue:"Direkt neben dem grossen, reich geschmückten Tannenbaum mit dem goldenen Stern steht ein braunes Holzhaus mit einer spitzbogigen, dunkelgrünen Tür mit goldener Raute und einem ovalen Fenster mit goldenem Sprossenkreuz darüber.",
       story:"In der Backstube warten 20 Lebkuchenherzen auf dem Blech. Zwei müde Bäckerwichtel teilen sie sich gerecht für die Nachtschicht.",
-      question:"Wie viele Herzen bekommt jeder Wichtel?",
-      hint:"20 : 2 = ?",
-      answer:10 },
+      tasks:[
+        { question:"Wie viele Herzen bekommt jeder Wichtel?",
+          hint:"20 : 2 = ?",
+          answer:10 },
+        { question:"Kaum ist das Blech leer, zieht schon der nächste Duft durchs Fenster: 26 Zimtsterne warten auf dem zweiten Blech. Wie viele bekommt jeder Wichtel davon?",
+          hint:"26 : 2 – teile 20:2=10 und 6:2=3. Zusammen?",
+          answer:13 }
+      ] },
     { icon:"✨", x:32.7, y:11.2,
       clue:"Genau über der goldenen Spitze des grossen Tannenbaums funkelt hoch am Nachthimmel ein Häufchen aussergewöhnlich heller Sterne.",
       story:"Die Sternenwache zählt genau 35 besonders helle Sterne. Für die Mitternachtsstunde soll Elfie die Zahl verdoppeln, damit das ganze Dorf richtig funkelt.",
-      question:"Wie viele Sterne funkeln dann?",
-      hint:"30 + 5 verdoppeln: 60 + 10 = ?",
-      answer:70 },
+      tasks:[
+        { question:"Wie viele Sterne funkeln dann?",
+          hint:"30 + 5 verdoppeln: 60 + 10 = ?",
+          answer:70 }
+      ] },
     { icon:"🕯️", x:39.6, y:57.1,
       clue:"An der Laterne direkt neben dem grossen Tannenbaum hängt eine leuchtend rote Schleife.",
-      story:"Am Fuss der Laterne brennen noch 60 kleine Kerzen. Ein Windstoss bläst die Hälfte davon aus.",
-      question:"Wie viele Kerzen brennen jetzt noch?",
-      hint:"60 : 2 – denk an 6 : 2 = 3.",
-      answer:30 },
+      story:"Am Fuss der Laterne brennen noch 54 kleine Kerzen. Ein Windstoss bläst die Hälfte davon aus.",
+      tasks:[
+        { question:"Wie viele Kerzen brennen jetzt noch?",
+          hint:"54 = 50 + 4. Halbiere: 25 + 2 = ?",
+          answer:27 }
+      ] },
     { icon:"✉️", x:43.5, y:66.6,
-      clue:"Direkt am Fuss dieser geschmückten Laterne steht ein kleiner grüner Briefkasten mit einer Schneehaube.",
-      story:"Im Briefkasten liegen 90 Wunschzettel ans Christkind. So viele Kinder haben geschrieben, dass sich der Stapel durch Elfies Zauber verdoppelt.",
-      question:"Wie viele Wunschzettel sind es nun?",
-      hint:"9 + 9 = 18, dann die Null dazu.",
-      answer:180 },
+      clue:"Direkt am Fuss dieser geschmückten Laterne steht ein kleiner roter Briefkasten mit einer Schneehaube.",
+      story:"Im Briefkasten liegen 94 Wunschzettel ans Christkind. So viele Kinder haben geschrieben, dass sich der Stapel durch Elfies Zauber verdoppelt.",
+      tasks:[
+        { question:"Wie viele Wunschzettel sind es nun?",
+          hint:"94 = 90 + 4. Verdoppeln: 180 + 8 = ?",
+          answer:188 }
+      ] },
     { icon:"❄️", x:55.2, y:55.4,
-      clue:"Das einzige Haus mit ringsum grün gestrichenen Wänden steht gleich neben einem kleinen Holzschuppen – ganz oben am Dachfirst glitzert ein rundes Fenster.",
-      story:"Heute zählt Elfie 150 Schneekristalle am Glas – doppelt so viele wie gestern Abend.",
-      question:"Wie viele Schneekristalle waren es gestern?",
-      hint:"Gesucht ist die Hälfte von 150: 100:2=50, 50:2=25. Zusammen?",
-      answer:75 },
+      clue:"Das einzige Haus mit ringsum türkisgrünen Wänden trägt einen roten Kranz an der Tür und lehnt sich direkt an einen kleinen, offenen Holzschuppen.",
+      story:"Heute zählt Elfie 158 Schneekristalle am Glas – doppelt so viele wie gestern Abend.",
+      tasks:[
+        { question:"Wie viele Schneekristalle waren es gestern?",
+          hint:"158 = 150 + 8. Halbiere: 75 + 4 = ?",
+          answer:79 }
+      ] },
     { icon:"🥜", x:61.0, y:60.6,
-      clue:"Zwischen einem Fass und zwei prallen Säcken lehnt eine kleine Holzhütte mit einem dunklen, runden Fenster.",
+      clue:"In der offenen Holzhütte mit dem dunklen, runden Fenster über der Tür lehnen ein Fass und zwei pralle Säcke.",
       story:"Im Lager stapeln sich 240 Säckchen mit Nüssen. Für alle Nachbardörfer soll Elfie die Menge verdoppeln.",
-      question:"Wie viele Säckchen sind es dann?",
-      hint:"200 + 200 = 400, 40 + 40 = 80. Zusammen?",
-      answer:480 },
+      tasks:[
+        { question:"Wie viele Säckchen sind es dann?",
+          hint:"200 + 200 = 400, 40 + 40 = 80. Zusammen?",
+          answer:480 },
+        { question:"Doch zwei Säcke reissen auf: 86 lose Nüsse müssen jetzt gerecht auf zwei Zwergenfamilien verteilt werden. Wie viele bekommt jede Familie?",
+          hint:"86 = 80 + 6. Halbiere: 40 + 3 = ?",
+          answer:43 }
+      ] },
     { icon:"💡", x:71.3, y:48.4,
       clue:"Zwischen zwei grünen Laternen mit goldenem Licht spannt sich eine bunte Kette aus kleinen Lämpchen.",
-      story:"Nach einer Panne leuchten nur noch 160 Lichter – halb so viele wie vorher.",
-      question:"Wie viele Lichter waren es vor der Panne?",
-      hint:"Gesucht ist das Doppelte von 160: 160 + 160 = ?",
-      answer:320 },
+      story:"Nach einer Panne leuchten nur noch 162 Lichter – halb so viele wie vorher.",
+      tasks:[
+        { question:"Wie viele Lichter waren es vor der Panne?",
+          hint:"162 = 160 + 2. Verdoppeln: 320 + 4 = ?",
+          answer:324 }
+      ] },
     { icon:"🍬", x:71.8, y:59.7,
-      clue:"Ein rot-weiss gestreiftes Verkaufsstöffchen ist bis obenhin mit Zuckerstangen und Bonbons gefüllt.",
-      story:"Am Stand liegen 200 Zuckerstangen. Elfies Zauber verdoppelt sie – und weil so viele Kinder kommen werden, verdoppelt er sie danach gleich noch einmal!",
-      question:"Wie viele Zuckerstangen sind es am Schluss?",
-      hint:"Verdopple zuerst 200: 200+200=400. Dann nochmals: 400+400=?",
-      answer:800 },
+      clue:"Ein rot-weiss gestreifter Verkaufsstand ist bis obenhin mit Zuckerstangen und Bonbons gefüllt.",
+      story:"Am Stand liegen 215 Zuckerstangen. Elfies Zauber verdoppelt sie – und weil so viele Kinder kommen werden, verdoppelt er sie danach gleich noch einmal!",
+      tasks:[
+        { question:"Wie viele sind es nach dem ersten Verdoppeln?",
+          hint:"215 = 200 + 15. Verdoppeln: 400 + 30 = ?",
+          answer:430 },
+        { question:"Weil gleich noch mehr Kinder kommen, verdoppelt Elfie gleich noch einmal! Wie viele Zuckerstangen sind es jetzt?",
+          hint:"430 verdoppeln: 400+400=800, 30+30=60. Zusammen?",
+          answer:860 }
+      ] },
     { icon:"🌾", x:82.5, y:57.1,
       clue:"Aus einer Stalltür mit knarrendem Scharnier schaut ein Rentier mit stattlichem Geweih neugierig heraus.",
-      story:"Im Stall warten 700 Säckchen Hafer auf die Rentiere. Weil der Weg kürzer ist als gedacht, braucht es nur die Hälfte davon.",
-      question:"Wie viele Säckchen Hafer werden wirklich gebraucht?",
-      hint:"700 = 600 + 100. Halbiere: 300 + 50 = ?",
-      answer:350 },
+      story:"Im Stall warten 686 Säckchen Hafer auf die Rentiere. Weil der Weg kürzer ist als gedacht, braucht es nur die Hälfte davon.",
+      tasks:[
+        { question:"Wie viele Säckchen Hafer werden wirklich gebraucht?",
+          hint:"686 = 600 + 86. Halbiere: 300 + 43 = ?",
+          answer:343 }
+      ] },
     { icon:"🎁", x:89.8, y:74.4,
       clue:"Ein knallroter Holzschlitten wartet beladen mit drei bunt verschnürten Geschenkpaketen.",
-      story:"Im Schlitten liegen schon 800 Geschenke. Beim letzten Check merkt Elfie, dass nur die Hälfte richtig verschnürt ist.",
-      question:"Wie viele Geschenke sind richtig verschnürt?",
-      hint:"8 : 2 = 4, dann zwei Nullen dazu.",
-      answer:400 },
+      story:"Im Schlitten liegen schon 786 Geschenke. Beim letzten Check merkt Elfie, dass nur die Hälfte richtig verschnürt ist.",
+      tasks:[
+        { question:"Wie viele Geschenke sind richtig verschnürt?",
+          hint:"786 = 700 + 80 + 6. Halbiere: 350 + 40 + 3 = ?",
+          answer:393 },
+        { question:"Unter der Plane entdeckt Elfie noch 126 Geschenke, wovon genau die Hälfte schon eine goldene Schleife trägt. Wie viele tragen die Schleife?",
+          hint:"126 = 120 + 6. Halbiere: 60 + 3 = ?",
+          answer:63 }
+      ] },
     { icon:"🕰️", x:90.8, y:27.7,
       clue:"Ein steinerner Turm mit goldenem Kreuz und einer runden, hell erleuchteten Turmuhr ragt neben dem grossen Mond in den Himmel.",
-      story:"Die Turmuhr tickt dem Mitternacht entgegen. Nur noch ein letzter Zauber fehlt: Genau 500 Schneesterne müssen verdoppelt werden, dann ist der Bann gebrochen!",
-      question:"Wie viele Schneesterne sind es verdoppelt?",
-      hint:"500 + 500 = ?",
-      answer:1000 }
+      story:"Die Turmuhr tickt dem Mitternacht entgegen. Drei letzte Zauberformeln müssen gelingen, sonst bricht der Bann nicht!",
+      tasks:[
+        { question:"482 Turmfunken müssen verdoppelt werden. Wie viele sind es dann?",
+          hint:"482 = 400 + 80 + 2. Verdoppeln: 800 + 160 + 4 = ?",
+          answer:964 },
+        { question:"Gleichzeitig müssen 846 Glöckchen halbiert werden. Wie viele bleiben übrig?",
+          hint:"846 = 800 + 40 + 6. Halbiere: 400 + 20 + 3 = ?",
+          answer:423 },
+        { question:"Verdoppelt ergeben die letzten Schneesterne genau 1000. Wie viele waren es vorher?",
+          hint:"Gesucht ist die Hälfte von 1000: 1000 : 2 = ?",
+          answer:500 }
+      ] }
   ];
 
   const HIT_RADIUS_PERCENT_OF_WIDTH = 6.2;  // Toleranz beim Tippen/Klicken
@@ -415,6 +461,8 @@
   const HINT_AFTER_ATTEMPTS = 2;            // ab so vielen Fehlversuchen erscheint der Lösungstipp automatisch
 
   let current = 0;
+  let currentTask = 0;   // Index der aktuellen Teilaufgabe innerhalb der Station
+  let awaitingNextTask = false; // true = "Weiter"-Knopf führt zur nächsten Teilaufgabe statt zur nächsten Station
   let attempts = 0;      // Fehlversuche bei der aktuellen Rechenaufgabe
   let searchMisses = 0;  // Fehlversuche bei der Bildsuche
   let playerName = "";
@@ -544,11 +592,28 @@
   /* ---------------- Modal / Aufgabe ---------------- */
   function openStation(i){
     const st = stations[i];
-    attempts = 0;
+    currentTask = 0;
     stationStartTime = Date.now();
     document.getElementById("station-icon").textContent = st.icon;
     document.getElementById("station-story").textContent = st.story;
-    document.getElementById("task-label").textContent = "❓ " + st.question;
+    document.getElementById("modal-backdrop").classList.add("show");
+    showTask();
+  }
+
+  function showTask(){
+    const st = stations[current];
+    const task = st.tasks[currentTask];
+    attempts = 0;
+    awaitingNextTask = false;
+    const prog = document.getElementById("task-progress");
+    if(st.tasks.length > 1){
+      prog.textContent = `Teil ${currentTask+1} von ${st.tasks.length}`;
+      prog.style.display = "block";
+    } else {
+      prog.textContent = "";
+      prog.style.display = "none";
+    }
+    document.getElementById("task-label").textContent = "❓ " + task.question;
     const input = document.getElementById("answer-input");
     input.value = ""; input.disabled = false;
     document.getElementById("check-btn").style.display = "inline-block";
@@ -556,9 +621,8 @@
     document.getElementById("feedback").textContent = "";
     document.getElementById("feedback").className = "feedback";
     document.getElementById("hint-box").classList.remove("show");
-    document.getElementById("hint-box").textContent = st.hint || "";
+    document.getElementById("hint-box").textContent = task.hint || "";
     document.getElementById("next-btn").style.display = "none";
-    document.getElementById("modal-backdrop").classList.add("show");
     setTimeout(() => input.focus(), 250);
   }
 
@@ -568,6 +632,7 @@
 
   function checkAnswer(){
     const st = stations[current];
+    const task = st.tasks[currentTask];
     const input = document.getElementById("answer-input");
     const val = parseInt(input.value, 10);
     const fb = document.getElementById("feedback");
@@ -576,17 +641,27 @@
       fb.className = "feedback bad";
       return;
     }
-    if(val === st.answer){
+    if(val === task.answer){
       chime(true);
-      fb.textContent = "Richtig! ✨ " + randomPraise();
-      fb.className = "feedback good";
       input.disabled = true;
       document.getElementById("check-btn").disabled = true;
-      document.getElementById("next-btn").style.display = "inline-block";
-      dropFoundStar();
-      const s = stats[current];
-      s.errors = attempts;
-      s.timeMs = Date.now() - stationStartTime;
+      stats[current].errors += attempts;
+      const isLastTask = (currentTask === st.tasks.length - 1);
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.style.display = "inline-block";
+      if(isLastTask){
+        fb.textContent = "Richtig! ✨ " + randomPraise();
+        fb.className = "feedback good";
+        stats[current].timeMs = Date.now() - stationStartTime;
+        dropFoundStar();
+        nextBtn.textContent = "Zurück ins Dorf ➜";
+        awaitingNextTask = false;
+      } else {
+        fb.textContent = "Richtig! ✨ Weiter geht's …";
+        fb.className = "feedback good";
+        nextBtn.textContent = "Weiter ➜";
+        awaitingNextTask = true;
+      }
     } else {
       chime(false);
       attempts++;
@@ -597,6 +672,15 @@
       fb.textContent = "Fast! Versuch's nochmal.";
       fb.className = "feedback bad";
       input.select();
+    }
+  }
+
+  function onNextClick(){
+    if(awaitingNextTask){
+      currentTask++;
+      showTask();
+    } else {
+      nextStation();
     }
   }
 
@@ -713,7 +797,7 @@
   document.getElementById("scene-frame").addEventListener("click", sceneClick);
   document.getElementById("search-tip-btn").addEventListener("click", showGlowHint);
   document.getElementById("check-btn").addEventListener("click", checkAnswer);
-  document.getElementById("next-btn").addEventListener("click", nextStation);
+  document.getElementById("next-btn").addEventListener("click", onNextClick);
   document.getElementById("answer-input").addEventListener("keydown", e => {
     if(e.key === "Enter") checkAnswer();
   });
